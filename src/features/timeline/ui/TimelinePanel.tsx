@@ -3,10 +3,20 @@ import { SHOW_LENGTH } from '../../../shared/document';
 import type { Artwork,Cue,Region } from '../../../shared/document';
 import { arrangeLanes } from '../lib/evaluate';
 import { reviseCue } from '../model/cues';
+import { LensTrackRow } from '../../lens/ui/LensTrackRow';
+import type { LensTrajectory } from '../../lens/model/lens';
 
-export function TimelinePanel({time,playing,seek,toggle,cues,regions,artworks,selected,choose,add,edit,remove,canAdd}:{
+export type LensTrackProps = {
+  plan: LensTrajectory;
+  regions: Region[];
+  selectedMarkerId?: string | null;
+  chooseMarker?: (id: string) => void;
+};
+
+export function TimelinePanel({time,playing,seek,toggle,cues,regions,artworks,selected,choose,add,edit,remove,canAdd,lensTrack}:{
   time:number;playing:boolean;seek:(value:number)=>void;toggle:()=>void;cues:Cue[];regions:Region[];artworks:Artwork[];
   selected:string;choose:(cue:Cue)=>void;add:()=>void;edit:(cue:Cue)=>void;remove:(cue:Cue)=>void;canAdd:boolean;
+  lensTrack?: LensTrackProps;
 }) {
   const current=cues.find(cue=>cue.id===selected);
   const rows=[
@@ -47,6 +57,8 @@ export function TimelinePanel({time,playing,seek,toggle,cues,regions,artworks,se
           <i className="playhead" style={{left:(time/SHOW_LENGTH*100)+'%'}} />
         </div>
       </div>})}
+      {lensTrack && <LensTrackRow plan={lensTrack.plan} regions={lensTrack.regions} time={time}
+        selectedMarkerId={lensTrack.selectedMarkerId ?? undefined} onSeek={seek} onChooseMarker={lensTrack.chooseMarker} />}
     </div>
     {current&&<div className="cue-fields">
       <strong>{artworks.find(item=>item.id===current.artworkId)?.name}</strong>

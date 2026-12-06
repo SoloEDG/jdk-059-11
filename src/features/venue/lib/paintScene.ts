@@ -2,7 +2,7 @@ import type { RenderLayer, Surface, Venue } from '../../../shared/document';
 import { clamp, surfacePoint } from '../../../shared/numeric';
 import { regionFootprint } from '../../mapping';
 import { paintArtwork } from '../../media';
-import { buildCamera } from './camera';
+import type { CameraRig } from './camera';
 import { trace, warpArtwork } from './textureMesh';
 
 function exterior(ctx:CanvasRenderingContext2D,width:number,height:number,ambient:number) {
@@ -32,7 +32,7 @@ function exterior(ctx:CanvasRenderingContext2D,width:number,height:number,ambien
 
 export function paintScene(ctx:CanvasRenderingContext2D,width:number,height:number,surfaces:Surface[],view:Venue,
   layers:RenderLayer[],ambient:number,selected:string,texture:HTMLCanvasElement,
-  projection:HTMLCanvasElement,mapped:RenderLayer['region']|undefined) {
+  projection:HTMLCanvasElement,mapped:RenderLayer['region']|undefined,camera:CameraRig) {
   if (projection.width!==ctx.canvas.width||projection.height!==ctx.canvas.height) {
     projection.width=ctx.canvas.width;
     projection.height=ctx.canvas.height;
@@ -40,7 +40,6 @@ export function paintScene(ctx:CanvasRenderingContext2D,width:number,height:numb
   const projector=projection.getContext('2d');
   if (projector) projector.setTransform(ctx.getTransform());
   exterior(ctx,width,height,ambient);
-  const camera=buildCamera(view,width,height);
   const faces=camera.order(surfaces);
   for (const { surface,points } of faces) {
     trace(ctx,points);
